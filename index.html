@@ -104,6 +104,7 @@ $("lgo").onclick=async()=>{
  if(!f){S.lock.n++;if(S.lock.n>=5){S.lock.until=Date.now()+300000;S.lock.n=0}log("Failed login from device "+DEV);save();$("lmsg").textContent="Wrong password.";return}
  S.lock.n=0;
  if(!f.salt){const salt=uid()+uid();f.salt=salt;f.hash=await hp(p,salt)}
+ if(f.role==="admin"&&!f.devs.length){f.devs.push(DEV);log("Admin device auto-approved "+DEV)}
  if(!f.devs.includes(DEV)){
   if(!S.pend.some(x=>x.dev===DEV&&x.name===f.name)){S.pend.push({dev:DEV,name:f.name,ts:Date.now()})}
   log("BLOCKED unknown device "+DEV+" for "+f.name);save();
