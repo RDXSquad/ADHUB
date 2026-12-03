@@ -19,9 +19,10 @@ button{cursor:pointer}button.d,a.d{color:var(--dn)}
 dialog{background:var(--bg);color:var(--tx);border:1px solid var(--bd);max-width:560px;width:94%}
 .grid{display:grid;gap:8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:110px}
 pre{white-space:pre-wrap;font-size:12px;background:var(--card);padding:8px;max-height:160px;overflow:auto}
-.hide{display:none!important}#login{max-width:440px}.code{font:bold 18px monospace;letter-spacing:2px;color:var(--ln)}
+.hide{display:none!important}#nf{font:16px Arial,sans-serif;text-align:center;color:#000;background:#fff;position:fixed;inset:0;padding-top:12vh}#nf h1{font:bold 2em Arial;margin:0 0 .6em}#nf hr{border-top:1px solid #ccc;width:60%;margin:1em auto}#login{max-width:440px}.code{font:bold 18px monospace;letter-spacing:2px;color:var(--ln)}
 </style></head><body>
 
+<div id="nf" class="hide"><h1>404 Not Found</h1><hr><p>nginx</p></div>
 <div id="login"><h1>Private Index</h1><hr>
  <div class="grid"><div id="lmsg" class="mu"></div>
  <input id="lp" type="password" placeholder="Password" autocomplete="current-password">
@@ -177,7 +178,7 @@ $("npb").onclick=async()=>{const o=$("op").value,p=$("np").value;
 $("acls").onclick=()=>{S.acl=$("acl").value;save();alert("Saved.")};
 $("ngx").onclick=()=>{const ips=$("acl").value.split("\n").map(x=>x.trim()).filter(x=>/^[\d.\/]+$/.test(x));
  const macs=S.users.filter(u=>u.mac).map(u=>"#   "+u.name+": "+u.mac).join("\n");
- $("ngxo").textContent="location / {\n"+ips.map(i=>"  allow "+i+";").join("\n")+"\n  deny all;\n  auth_basic \"Private\";\n  auth_basic_user_file /etc/nginx/.htpasswd;\n}\n# Router: allow ONLY these MACs (MAC filtering / DHCP reservation):\n"+macs;
+ $("ngxo").textContent="error_page 403 =404 /__nf;\nlocation = /__nf { internal; return 404; }\n\nlocation / {\n"+ips.map(i=>"  allow "+i+";").join("\n")+"\n  deny all;\n  auth_basic \"Private\";\n  auth_basic_user_file /etc/nginx/.htpasswd;\n}\n# Router: allow ONLY these MACs (MAC filtering / DHCP reservation):\n"+macs;
  $("ngxo").classList.remove("hide")};
 $("exp").onclick=()=>{const a=document.createElement("a");a.href="data:application/json,"+encodeURIComponent(JSON.stringify(S));a.download="index-backup.json";a.click()};
 $("imp").onclick=()=>$("impf").click();
@@ -185,5 +186,7 @@ $("impf").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text
  if(d.items&&d.users){S=d;save();alert("Imported. Please sign in again.");location.reload()}}catch(x){alert("Invalid file")}};
 
 load();initLogin();
+if(!S.users.some(u=>u.devs.includes(DEV))&&location.hash!=="#access"){$("login").classList.add("hide");$("nf").classList.remove("hide");document.title="404 Not Found"}
+window.addEventListener("hashchange",()=>{if(!me&&location.hash==="#access")location.reload()});
 try{const s=sessionStorage.getItem("pmi_me");const f=S.users.find(u=>u.name===s);if(f&&f.devs.includes(DEV)){me=f;start()}}catch(e){}
 </script></body></html>
