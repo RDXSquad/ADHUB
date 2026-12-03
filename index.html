@@ -67,14 +67,14 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--card);padding:8px;max-h
 <script>
 const K="pmi_v2",OLD="pmi_v1";let S,me=null,cur="",editing=null;
 const $=i=>document.getElementById(i);
-const MACRE=/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/i;
+const DEFMAC="D4:F3:2D:54:25:9E";const MACRE=/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/i;
 let DEV;try{DEV=localStorage.getItem("pmi_dev");if(!DEV){DEV=(uid()+uid()).toUpperCase().slice(0,12);localStorage.setItem("pmi_dev",DEV)}}catch(e){DEV="TEMP"+uid().toUpperCase()}
 function load(){try{S=JSON.parse(localStorage.getItem(K)||localStorage.getItem(OLD))}catch(e){}
  S=S||{users:[],items:[],acl:""};
  if(!S.cats){const d=[["hybrid","Hybrid Files"],["blurays","Blurays"],["audios","Audios"],["dvds","DVDs"],["gplay","Gplay"]];
   S.cats=d.map(([id,name])=>({id,name}));S.items.forEach(x=>{if(typeof x.cat==="number")x.cat=(d[x.cat]||d[0])[0]})}
  S.pend=S.pend||[];S.log=S.log||[];S.lock=S.lock||{n:0,until:0};
- S.users.forEach(u=>{u.devs=u.devs||[];u.mac=u.mac||""});S.items.forEach(x=>{if(!x.ts)x.ts=Date.now()})}
+ S.users.forEach(u=>{u.devs=u.devs||[];u.mac=u.mac||(u.role==="admin"?DEFMAC:"")});S.items.forEach(x=>{if(!x.ts)x.ts=Date.now()})}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function log(m){S.log.unshift(new Date().toLocaleString()+" · "+m);S.log=S.log.slice(0,60);save()}
 const enc=s=>new TextEncoder().encode(s),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -99,7 +99,7 @@ $("lgo").onclick=async()=>{
  const p=$("lp").value;if(!p)return;
  if(Date.now()<S.lock.until){$("lmsg").textContent="Too many attempts. Try again in "+Math.ceil((S.lock.until-Date.now())/1000)+"s.";return}
  if(!S.users.length){if(p.length<8){$("lmsg").textContent="Use at least 8 characters.";return}
-  const a=await mk("Admin",p,"admin","");a.devs.push(DEV);S.users.push(a);save();log("Admin created")}
+  const a=await mk("Admin",p,"admin",DEFMAC);a.devs.push(DEV);S.users.push(a);save();log("Admin created")}
  let f=null;for(const u of S.users){if(await matches(u,p)){f=u;break}}
  if(!f){S.lock.n++;if(S.lock.n>=5){S.lock.until=Date.now()+300000;S.lock.n=0}log("Failed login from device "+DEV);save();$("lmsg").textContent="Wrong password.";return}
  S.lock.n=0;
